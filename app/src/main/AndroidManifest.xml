@@ -409,6 +409,25 @@
         </activity-alias>
 
         <activity-alias
+            android:name=".textPackShareAlias"
+            android:targetActivity=".receiver.ShareActivity"
+            android:enabled="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/text_pack"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <meta-data
+                android:name="text_pack"
+                android:value="true" />
+        </activity-alias>
+
+        <activity-alias
             android:name=".Default"
             android:enabled="true"
             android:icon="@mipmap/ic_launcher"

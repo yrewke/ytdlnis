@@ -572,6 +572,30 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         }
     }
 
+    /** Writes pack.info.json (with comments) and pack.<lang>.vtt subtitles into [dir] */
+    suspend fun writeTextPackFiles(url: String, dir: File) {
+        val request = YTDLRequest(url)
+        request.applyDefaultOptionsForFetchingData(url)
+        if (url.isYoutubeURL()) {
+            request.setYoutubeExtractorArgs(url)
+        }
+        request.addOption("--no-playlist")
+        request.addOption("--write-info-json")
+        request.addOption("--write-comments")
+        request.addOption("--write-subs")
+        request.addOption("--write-auto-subs")
+        request.addOption("--sub-langs", sharedPreferences.getString("subs_lang", ".*-orig")!! + ",ar.*,en.*")
+        request.addOption("--sub-format", "vtt/best")
+        request.addOption("--convert-subs", "vtt")
+        request.addOption("-P", dir.absolutePath)
+        request.addOption("-o", "pack.%(ext)s")
+        runCatching {
+            RuntimeManager.getInstance().runKillable { processId ->
+                RuntimeManager.getInstance().execute(request, processId)
+            }
+        }.onFailure { if (it is CancellationException) throw it }
+    }
+
     /** Autofill values for the metadata sheet by tag key, empty if nothing could be fetched */
     suspend fun getMetadata(item: DownloadItem): Map<String, String> {
         val url = item.url

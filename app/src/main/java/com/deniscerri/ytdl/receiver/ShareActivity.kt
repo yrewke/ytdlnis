@@ -26,8 +26,12 @@ import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.deniscerri.ytdl.MainActivity
 import com.deniscerri.ytdl.R
+import com.deniscerri.ytdl.work.TextPackWorker
 import com.deniscerri.ytdl.database.enums.DownloadType
 import com.deniscerri.ytdl.database.models.ResultItem
 import com.deniscerri.ytdl.database.viewmodel.CookieViewModel
@@ -176,6 +180,15 @@ class ShareActivity : BaseActivity() {
 
             val inputQuery = data.extractURL()
             val ai = packageManager.getActivityInfo(componentName, PackageManager.GET_META_DATA)
+
+            if (ai.metaData?.getBoolean("text_pack", false) == true) {
+                WorkManager.getInstance(this).enqueue(
+                    OneTimeWorkRequestBuilder<TextPackWorker>().setInputData(workDataOf("url" to inputQuery)).build()
+                )
+                Toast.makeText(this, "${getString(R.string.downloading)} $inputQuery", Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
 
             val type = intent.getStringExtra("TYPE")
             val background = intent.getBooleanExtra("BACKGROUND", ai.metaData?.getBoolean("quick_run_background", false) == true)
