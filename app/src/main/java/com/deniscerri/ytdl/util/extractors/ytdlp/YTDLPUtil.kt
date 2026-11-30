@@ -584,7 +584,9 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         request.addOption("--write-comments")
         request.addOption("--write-subs")
         request.addOption("--write-auto-subs")
-        request.addOption("--sub-langs", sharedPreferences.getString("subs_lang", ".*-orig")!! + ",ar.*,en.*")
+        // youtube lists ~100 auto-translated tracks, other sites only list real ones
+        val subLangs = if (url.isYoutubeURL()) sharedPreferences.getString("subs_lang", ".*-orig")!! + ",ar.*,en.*" else "all"
+        request.addOption("--sub-langs", subLangs)
         request.addOption("--sub-format", "vtt/best")
         request.addOption("--convert-subs", "vtt")
         request.addOption("-P", dir.absolutePath)
